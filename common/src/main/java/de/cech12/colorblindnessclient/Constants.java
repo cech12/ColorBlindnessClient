@@ -7,6 +7,8 @@ import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Locale;
+
 /**
  * Class that contains all common constants.
  */
@@ -51,7 +53,7 @@ public class Constants {
                     return Command.SINGLE_SUCCESS;
                 }));
         for (ColorEffect effect : ColorEffect.values()) {
-            builder.then(LiteralArgumentBuilder.literal(effect.name().toLowerCase()).executes(ctx -> {
+            builder.then(LiteralArgumentBuilder.literal(effect.name().toLowerCase(Locale.ROOT)).executes(ctx -> {
                 ACTIVE_EFFECT = effect;
                 return Command.SINGLE_SUCCESS;
             }));
