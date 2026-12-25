@@ -33,7 +33,7 @@ public enum ColorEffect {
         this.keyMapping = keyMapping;
     }
 
-    private String getKeyTranslatable() {
+    public String getKeyTranslatable() {
         return "key." + Constants.MOD_ID + "." + name().toLowerCase(Locale.ROOT);
     }
 

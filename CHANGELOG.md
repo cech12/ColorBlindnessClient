@@ -5,7 +5,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) a
 
 ## [Unreleased]
 ### Fixed
-- with a Turkish or Azerbaijani system language some effects could not be activated by their name and their key names were not translated #18
+- with a Turkish or Azerbaijani system language some effects could not be activated by their name and their key names were not translated (their key bindings must be set again) #18
 
 ## [26.2-2.1.0.0] - 2026-06-19
 ### Changed
