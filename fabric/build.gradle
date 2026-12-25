@@ -34,6 +34,16 @@ loom {
             ideConfigGenerated(true)
             runDir('runs/server')
         }
+        // client game tests (see TESTING.md): ./gradlew :fabric:runClientGameTest
+        clientGameTest {
+            client()
+            setConfigName('Fabric Client GameTest')
+            ideConfigGenerated(true)
+            source(sourceSets.gametest)
+            runDir('runs/clientgametest')
+            property('colorblindnessclient.clientgametest.report', file('build/clientgametest-report.xml').absolutePath)
+            property('colorblindnessclient.clientgametest.runDisabled', providers.gradleProperty('runDisabledTests').isPresent().toString())
+        }
     }
 }
 
