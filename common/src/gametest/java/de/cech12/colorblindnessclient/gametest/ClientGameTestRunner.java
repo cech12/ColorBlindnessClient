@@ -81,7 +81,7 @@ public final class ClientGameTestRunner {
         }
         ClientTestContext context = new ClientTestContext(Minecraft.getInstance());
         context.waitFor("game is loaded", () -> context.minecraft.isGameLoadFinished()
-                && context.minecraft.gui.overlay() == null && context.minecraft.gui.screen() != null);
+                && context.minecraft.getOverlay() == null && context.minecraft.screen != null);
         context.run(() -> {
             // the tests must also run in a window without focus
             context.minecraft.options.pauseOnLostFocus = false;

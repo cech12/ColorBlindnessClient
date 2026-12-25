@@ -3,6 +3,7 @@ package de.cech12.colorblindnessclient.gametest;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import de.cech12.colorblindnessclient.Constants;
+import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -13,10 +14,12 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelStorageSource;
 
+import java.lang.reflect.Method;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -80,19 +83,19 @@ public final class ClientTestContext {
         this.worldId = "clientgametest-" + System.currentTimeMillis();
         this.run(() -> this.minecraft.createWorldOpenFlows().createFreshLevel(
                 this.worldId,
-                new LevelSettings(this.worldId, GameType.CREATIVE,
-                        new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT),
+                new LevelSettings(this.worldId, GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
+                        new GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()), WorldDataConfiguration.DEFAULT),
                 new WorldOptions(0, false, false),
                 registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
-                this.minecraft.gui.screen()));
+                this.minecraft.screen));
         this.waitFor("player joined the world", () -> this.minecraft.player != null && this.minecraft.level != null
                 && this.minecraft.getSingleplayerServer() != null && this.serverPlayer() != null);
-        this.waitFor("world is shown", () -> this.minecraft.gui.screen() == null && this.minecraft.gui.overlay() == null);
+        this.waitFor("world is shown", () -> this.minecraft.screen == null && this.minecraft.getOverlay() == null);
     }
 
     /** Leaves the world and deletes it. */
     public void leaveWorld() {
-        this.run(this.minecraft::disconnectWithSavingScreen);
+        this.run(() -> this.minecraft.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE));
         this.waitFor("player left the world", () -> this.minecraft.player == null && this.minecraft.getSingleplayerServer() == null);
         try (LevelStorageSource.LevelStorageAccess access = this.minecraft.getLevelSource().createAccess(this.worldId)) {
             access.deleteLevel();
@@ -125,10 +128,21 @@ public final class ClientTestContext {
     public void pressKey(int key) {
         this.run(() -> {
             long window = this.minecraft.getWindow().handle();
-            this.minecraft.keyboardHandler.keyPress(window, InputConstants.PRESS, new KeyEvent(key, 0, 0));
-            this.minecraft.keyboardHandler.keyPress(window, InputConstants.RELEASE, new KeyEvent(key, 0, 0));
+            this.keyPress(window, InputConstants.PRESS, new KeyEvent(key, 0, 0));
+            this.keyPress(window, InputConstants.RELEASE, new KeyEvent(key, 0, 0));
         });
         this.waitTicks(2);
+    }
+
+    /** KeyboardHandler#keyPress is private before Minecraft 26.3. */
+    private void keyPress(long window, int action, KeyEvent event) {
+        try {
+            Method method = KeyboardHandler.class.getDeclaredMethod("keyPress", long.class, int.class, KeyEvent.class);
+            method.setAccessible(true);
+            method.invoke(this.minecraft.keyboardHandler, window, action, event);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cannot press a key", e);
+        }
     }
 
     /** Waits until the client has executed some ticks in the world. */
@@ -139,14 +153,14 @@ public final class ClientTestContext {
 
     /** Closes the open screen, so that the keyboard controls the player. */
     public void closeScreen() {
-        this.run(() -> this.minecraft.gui.setScreen(null));
+        this.run(() -> this.minecraft.setScreen(null));
     }
 
     /** Reloads all resources like F3+T and waits until the reload is finished. */
     public void reloadResources() {
         CompletableFuture<Void> reload = this.get(this.minecraft::reloadResourcePacks);
         await(reload, "resource reload");
-        this.waitFor("loading overlay is gone", () -> this.minecraft.gui.overlay() == null);
+        this.waitFor("loading overlay is gone", () -> this.minecraft.getOverlay() == null);
     }
 
     /**
@@ -170,15 +184,15 @@ public final class ClientTestContext {
     public NativeImage screenshot(int... colors) {
         SwatchScreen screen = this.get(() -> {
             SwatchScreen swatches = new SwatchScreen(colors);
-            this.minecraft.gui.setScreen(swatches);
+            this.minecraft.setScreen(swatches);
             return swatches;
         });
         this.waitFor("test screen is rendered", () -> screen.frames.get() >= 3);
         CompletableFuture<NativeImage> image = new CompletableFuture<>();
         this.run(() -> {
-            this.assertTrue(this.minecraft.gui.screen() == screen, "the test screen was closed by " + this.minecraft.gui.screen());
+            this.assertTrue(this.minecraft.screen == screen, "the test screen was closed by " + this.minecraft.screen);
             // the target still contains the last complete frame, that is also copied to the window
-            Screenshot.takeScreenshot(this.minecraft.gameRenderer.mainRenderTarget(), image::complete);
+            Screenshot.takeScreenshot(this.minecraft.getMainRenderTarget(), image::complete);
         });
         return await(image, "screenshot");
     }
