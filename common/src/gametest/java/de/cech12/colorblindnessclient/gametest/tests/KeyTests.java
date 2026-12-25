@@ -129,7 +129,7 @@ public final class KeyTests {
     }
 
     private static InputConstants.Key key(ExpectedEffect effect) {
-        return InputConstants.Type.KEYBOARD.getOrCreate(FIRST_KEY + effect.ordinal());
+        return InputConstants.Type.KEYSYM.getOrCreate(FIRST_KEY + effect.ordinal());
     }
 
     private static void press(ClientTestContext context, ExpectedEffect effect) {

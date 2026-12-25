@@ -62,7 +62,7 @@ broken, and add it to the table below.
 | `/cb <effect>` activates and replaces an effect, `/cb clear` removes it | `command/activates_and_clears` |
 | Unknown effects are ignored | `command/unknown_effect_changes_nothing` |
 | The chat suggests the command and its arguments | `command/is_suggested` |
-| The names do not depend on the system language | `command/names_do_not_depend_on_the_language` (disabled, KI-1) |
+| The names do not depend on the system language | `command/names_do_not_depend_on_the_language` |
 | One key per effect in an own category of the controls screen, not bound by default | `keys/are_in_the_controls_screen` |
 | English names of keys and category | `keys/are_translated` |
 | Bound keys are saved | `keys/are_saved` |
@@ -79,9 +79,7 @@ broken, and add it to the table below.
 Tests that fail because of a known bug are listed with a reason in `ColorBlindnessClientGameTests.disabledTests()`. They
 are reported as skipped. Remove the entry together with the bugfix.
 
-| Id | Loader | Bug | Cause |
-|---|---|---|---|
-| KI-1 | all | If the system language is Turkish or Azerbaijani, five effects can only be activated with a dotless i (`/cb achromatopsıa`), and their keys are not translated | `ColorEffect#getKeyTranslatable` and `Constants#getCommands` use `toLowerCase()` without `Locale.ROOT` |
+Currently there is none.
 
 ## Code coverage
 
@@ -90,9 +88,9 @@ Every run measures the code coverage with JaCoCo and writes a report to
 
 | Loader | Lines | Branches |
 |---|---|---|
-| Fabric | 95.1 % (137 of 144) | 97.7 % (43 of 44) |
-| Forge | 96.1 % (146 of 152) | 96.0 % (48 of 50) |
-| NeoForge | 94.7 % (144 of 152) | 96.0 % (48 of 50) |
+| Fabric | 96.5% | 97.7% |
+| Forge | 96.0% | 96.0% |
+| NeoForge | 96.0% | 96.0% |
 
 Not executed: the handling of exceptions in `EffectRendererHelper` that Minecraft does not throw anymore (broken post
 effect files are handled by its `ShaderManager`), `ColorEffect.buttonPressed` without key mapping, an implicit

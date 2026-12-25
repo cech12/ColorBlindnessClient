@@ -3,6 +3,7 @@ package de.cech12.colorblindnessclient.gametest;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import de.cech12.colorblindnessclient.Constants;
+import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelStorageSource;
 
+import java.lang.reflect.Method;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -125,10 +127,21 @@ public final class ClientTestContext {
     public void pressKey(int key) {
         this.run(() -> {
             long window = this.minecraft.getWindow().handle();
-            this.minecraft.keyboardHandler.keyPress(window, InputConstants.PRESS, new KeyEvent(key, 0, 0));
-            this.minecraft.keyboardHandler.keyPress(window, InputConstants.RELEASE, new KeyEvent(key, 0, 0));
+            this.keyPress(window, InputConstants.PRESS, new KeyEvent(key, 0, 0));
+            this.keyPress(window, InputConstants.RELEASE, new KeyEvent(key, 0, 0));
         });
         this.waitTicks(2);
+    }
+
+    /** KeyboardHandler#keyPress is private before Minecraft 26.3. */
+    private void keyPress(long window, int action, KeyEvent event) {
+        try {
+            Method method = KeyboardHandler.class.getDeclaredMethod("keyPress", long.class, int.class, KeyEvent.class);
+            method.setAccessible(true);
+            method.invoke(this.minecraft.keyboardHandler, window, action, event);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cannot press a key", e);
+        }
     }
 
     /** Waits until the client has executed some ticks in the world. */

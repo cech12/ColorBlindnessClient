@@ -37,7 +37,7 @@ start test on every pull request. Without display use `xvfb-run` like the CI.
 - All versions live in `gradle.properties`. Every new field must also be added to the `expandProps` map in
   `buildSrc/src/main/groovy/multiloader-common.gradle`.
 - One branch per Minecraft version, the newest is `26.x`.
-- `CHANGELOG.md` follows Keep a Changelog, version scheme `<MC version>-<mod version>` (e.g. `26.3-2.2.0.0`).
+- `CHANGELOG.md` follows Keep a Changelog, version scheme `<MC version>-<mod version>` (e.g. `26.2-2.1.0.0`).
 - Every new feature or bugfix gets a game test (bugfixes as regression test that names the issue), and the feature
   table in `TESTING.md` is updated. Check that the new test fails when the feature is broken.
 
