@@ -66,7 +66,7 @@ public final class ReloadTests {
                     LockSupport.parkNanos(delay);
                     EffectRendererHelper.unloadShaders();
                 });
-                EffectRendererHelper.renderColorBlindnessEffect();
+                EffectRendererHelper.renderColorBlindnessEffect(0);
                 unloading.join();
             });
         }

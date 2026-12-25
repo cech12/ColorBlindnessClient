@@ -2,6 +2,7 @@ package de.cech12.colorblindnessclient.gametest.tests;
 
 import com.mojang.brigadier.tree.CommandNode;
 import de.cech12.colorblindnessclient.Constants;
+import de.cech12.colorblindnessclient.client.ColorEffect;
 import de.cech12.colorblindnessclient.gametest.ClientTestContext;
 import de.cech12.colorblindnessclient.gametest.ExpectedEffect;
 
@@ -61,6 +62,9 @@ public final class CommandTests {
         try {
             Locale.setDefault(Locale.of("tr", "TR"));
             context.assertEquals(names(Constants.getCommands().build()), expectedNames(), "arguments of /cb with Turkish as system language");
+            for (ColorEffect effect : ColorEffect.values()) {
+                context.assertEquals(effect.getKeyTranslatable(), "key.colorblindnessclient." + effect.name().toLowerCase(Locale.ROOT), "name of the key with Turkish as system language");
+            }
         } finally {
             Locale.setDefault(locale);
         }

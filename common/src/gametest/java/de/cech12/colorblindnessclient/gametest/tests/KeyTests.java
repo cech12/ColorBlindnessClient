@@ -109,7 +109,7 @@ public final class KeyTests {
     private static void doNothingWhileAScreenIsOpen(ClientTestContext context) {
         withKeys(context, () -> {
             context.setEffect(ExpectedEffect.TRITANOMALY);
-            context.run(() -> context.minecraft.gui.setScreen(new ChatScreen("", false)));
+            context.run(() -> context.minecraft.setScreen(new ChatScreen("", false)));
             press(context, ExpectedEffect.TRITANOMALY);
             press(context, ExpectedEffect.PROTANOPIA);
             context.closeScreen();
@@ -129,7 +129,7 @@ public final class KeyTests {
     }
 
     private static InputConstants.Key key(ExpectedEffect effect) {
-        return InputConstants.Type.KEYBOARD.getOrCreate(FIRST_KEY + effect.ordinal());
+        return InputConstants.Type.KEYSYM.getOrCreate(FIRST_KEY + effect.ordinal());
     }
 
     private static void press(ClientTestContext context, ExpectedEffect effect) {
