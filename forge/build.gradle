@@ -42,6 +42,8 @@ minecraft {
             // client game tests (see TESTING.md): ./gradlew :forge:runClientGameTest
             with('gametest') {
                 workingDir = file('runs/clientgametest')
+                // ForgeGradle 7.0.0 does not add the default arguments of the client to the run of another source set
+                args '--launchTarget', 'forge_userdev_client', '--version', 'MOD_DEV', '--assetIndex', '{asset_index}', '--assetsDir', '{assets_root}', '--gameDir', '.'
                 systemProperty 'colorblindnessclient.clientgametest.report', file('build/clientgametest-report.xml').absolutePath
                 systemProperty 'colorblindnessclient.clientgametest.runDisabled', providers.gradleProperty('runDisabledTests').isPresent().toString()
             }

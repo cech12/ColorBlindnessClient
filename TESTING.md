@@ -89,7 +89,7 @@ Every run measures the code coverage with JaCoCo and writes a report to
 | Loader | Lines | Branches |
 |---|---|---|
 | Fabric | 95.1% | 97.7% |
-| Forge | 0.0% | 0.0% |
+| Forge | 94.7% | 96.0% |
 | NeoForge | 94.7% | 96.0% |
 
 Not executed: the handling of exceptions in `EffectRendererHelper` that Minecraft does not throw anymore (broken post
