@@ -39,6 +39,8 @@ minecraft {
                 workingDir = file('runs/clientgametest')
                 systemProperty 'colorblindnessclient.clientgametest.report', file('build/clientgametest-report.xml').absolutePath
                 systemProperty 'colorblindnessclient.clientgametest.runDisabled', providers.gradleProperty('runDisabledTests').isPresent().toString()
+                // Minecraft ignores software renderers (e.g. lavapipe on CI) without this property
+                systemProperty 'renderpearl.vulkan.allowcpudevice', 'true'
             }
         }
         server {

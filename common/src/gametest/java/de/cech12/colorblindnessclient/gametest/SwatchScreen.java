@@ -21,12 +21,12 @@ final class SwatchScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         // no blur and no darkening
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         for (int i = 0; i < this.colors.length; i++) {
             int left = this.width * i / this.colors.length;
             int right = this.width * (i + 1) / this.colors.length;
