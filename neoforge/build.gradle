@@ -38,11 +38,28 @@ neoForge {
         server {
             server()
         }
+        // client game tests (see TESTING.md): ./gradlew :neoforge:runClientGameTest
+        clientGameTest {
+            client()
+            sourceSet = sourceSets.gametest
+            gameDirectory = this.mkdir(this.file("runs/clientgametest"))
+            systemProperty('colorblindnessclient.clientgametest.report', file('build/clientgametest-report.xml').getAbsolutePath())
+            systemProperty('colorblindnessclient.clientgametest.runDisabled', providers.gradleProperty('runDisabledTests').isPresent().toString())
+        }
     }
     mods {
+        // client, data and server runs: the mod without game tests
         "${mod_id}" {
             sourceSet sourceSets.main
         }
+        // game test runs only: on NeoForge the game tests are part of the main mod (same mod id, no own mods.toml)
+        gametestMod {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs.configureEach { run ->
+        run.loadedMods = [run.name == 'clientGameTest' ? mods.gametestMod : mods."${mod_id}"]
     }
 }
 
