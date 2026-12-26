@@ -3,6 +3,7 @@ package de.cech12.colorblindnessclient.client;
 import de.cech12.colorblindnessclient.Constants;
 import net.minecraft.client.KeyMapping;
 
+import java.util.Locale;
 import java.util.function.Supplier;
 
 public enum ColorEffect {
@@ -30,8 +31,8 @@ public enum ColorEffect {
         this.keyMapping = keyMapping;
     }
 
-    private String getKeyTranslatable() {
-        return "key." + Constants.MOD_ID + "." + name().toLowerCase();
+    public String getKeyTranslatable() {
+        return "key." + Constants.MOD_ID + "." + name().toLowerCase(Locale.ROOT);
     }
 
     public KeyMapping generateKeyMapping(KeyMapping.Category category) {

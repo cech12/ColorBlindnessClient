@@ -44,8 +44,7 @@ final class ColorBlindnessClientGameTests {
      * Tests that fail because of a known bug of the mod, with the reason. They are skipped until the bug is fixed.
      */
     static Map<String, String> disabledTests() {
-        return Map.of("command/names_do_not_depend_on_the_language",
-                "KI-1: the names of effects and keys are wrong if the system language is Turkish");
+        return Map.of();
     }
 
 }
