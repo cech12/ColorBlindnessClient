@@ -34,6 +34,12 @@ minecraft {
         //}
         client {
             workingDir = file('runs/client')
+            // client game tests (see TESTING.md): ./gradlew :forge:runClientGameTest
+            with('gametest') {
+                workingDir = file('runs/clientgametest')
+                systemProperty 'colorblindnessclient.clientgametest.report', file('build/clientgametest-report.xml').absolutePath
+                systemProperty 'colorblindnessclient.clientgametest.runDisabled', providers.gradleProperty('runDisabledTests').isPresent().toString()
+            }
         }
         server {
             workingDir = file('runs/server')
@@ -47,6 +53,16 @@ minecraft {
 
 test {
     failOnNoDiscoveredTests = false
+}
+
+// ForgeGradle only creates run tasks for source sets that depend on Minecraft.
+configurations {
+    gametestImplementation.extendsFrom(implementation)
+}
+
+// Same task name as on the other loaders for the client game tests.
+tasks.register('runClientGameTest') {
+    dependsOn 'runGametestClient'
 }
 
 sourceSets.main.resources.srcDir 'src/generated/resources'
