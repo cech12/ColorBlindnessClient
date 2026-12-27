@@ -44,6 +44,8 @@ neoForge {
             gameDirectory = this.mkdir(this.file("runs/clientgametest"))
             systemProperty('colorblindnessclient.clientgametest.report', file('build/clientgametest-report.xml').getAbsolutePath())
             systemProperty('colorblindnessclient.clientgametest.runDisabled', providers.gradleProperty('runDisabledTests').isPresent().toString())
+            // Minecraft ignores software renderers (e.g. lavapipe on CI) without this property
+            systemProperty('renderpearl.vulkan.allowcpudevice', 'true')
         }
     }
     mods {
@@ -59,6 +61,15 @@ neoForge {
     }
     runs.configureEach { run ->
         run.loadedMods = [run.name == 'clientGameTest' ? mods.gametestMod : mods."${mod_id}"]
+    }
+}
+
+// The loading window of NeoForge needs OpenGL and shows an error dialog without it (CI: virtual display with Vulkan only).
+tasks.named('runClientGameTest') {
+    def fmlConfig = file('runs/clientgametest/config/fml.toml')
+    doFirst {
+        fmlConfig.parentFile.mkdirs()
+        fmlConfig.text = 'earlyWindowControl = false\n'
     }
 }
 

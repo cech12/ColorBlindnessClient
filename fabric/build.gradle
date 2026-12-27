@@ -39,6 +39,8 @@ loom {
             runDir('runs/clientgametest')
             property('colorblindnessclient.clientgametest.report', file('build/clientgametest-report.xml').absolutePath)
             property('colorblindnessclient.clientgametest.runDisabled', providers.gradleProperty('runDisabledTests').isPresent().toString())
+            // Minecraft ignores software renderers (e.g. lavapipe on CI) without this property
+            property('renderpearl.vulkan.allowcpudevice', 'true')
         }
     }
 }

@@ -125,8 +125,8 @@ public final class ClientTestContext {
     public void pressKey(int key) {
         this.run(() -> {
             long window = this.minecraft.getWindow().handle();
-            this.minecraft.keyboardHandler.keyPress(window, InputConstants.PRESS, new KeyEvent(key, 0, 0));
-            this.minecraft.keyboardHandler.keyPress(window, InputConstants.RELEASE, new KeyEvent(key, 0, 0));
+            this.minecraft.keyboardHandler.keyPress(window, InputConstants.PRESS, new KeyEvent(key, 0, 0, false));
+            this.minecraft.keyboardHandler.keyPress(window, InputConstants.RELEASE, new KeyEvent(key, 0, 0, false));
         });
         this.waitTicks(2);
     }

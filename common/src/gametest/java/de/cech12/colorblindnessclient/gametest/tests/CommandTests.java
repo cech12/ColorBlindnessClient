@@ -1,10 +1,12 @@
 package de.cech12.colorblindnessclient.gametest.tests;
 
+import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.tree.CommandNode;
 import de.cech12.colorblindnessclient.Constants;
 import de.cech12.colorblindnessclient.client.ColorEffect;
 import de.cech12.colorblindnessclient.gametest.ClientTestContext;
 import de.cech12.colorblindnessclient.gametest.ExpectedEffect;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 
 import java.util.Arrays;
 import java.util.Locale;
@@ -51,9 +53,12 @@ public final class CommandTests {
 
     /** The chat knows the command and all arguments. */
     private static void isSuggested(ClientTestContext context) {
-        CommandNode<?> command = context.get(() -> context.minecraft.player.connection.getCommands().getRoot().getChild("cb"));
-        context.assertTrue(command != null, "the command /cb is unknown");
-        context.assertEquals(names(command), expectedNames(), "arguments of /cb");
+        Set<String> suggested = context.get(() -> {
+            ClientPacketListener connection = context.minecraft.player.connection;
+            return connection.commandSuggestions().parse("cb ", connection.getSuggestionsProvider()).computeSuggestions().join()
+                    .getList().stream().map(Suggestion::getText).collect(Collectors.toCollection(TreeSet::new));
+        });
+        context.assertEquals(suggested, expectedNames(), "suggested arguments of /cb");
     }
 
     /** Turkish has two kinds of i, so "ACHROMATOPSIA" gets another lower case i there. */
